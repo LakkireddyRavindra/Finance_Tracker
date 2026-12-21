@@ -1,10 +1,8 @@
 from django.urls import path
 from . import views
-from django.views.generic import TemplateView
 
 urlpatterns = [
-    # Home page served by TemplateView
-    path('', TemplateView.as_view(template_name='users/home.html'), name='home'),
+    path('', views.home_view, name='home'),
     
     # Auth views
     path('login/', views.login_view, name='login'),

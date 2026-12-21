@@ -1,0 +1,6 @@
+{% extends 'finance/base.html' %}
+{% block public %}<form class="panel stack auth" method="post">{% csrf_token %}
+<h1>{% if signup %}Create your account{% else %}Welcome back{% endif %}</h1>
+{{ form.as_div }}<input type="hidden" name="next" value="{{ next }}">
+<button>{% if signup %}Create account{% else %}Sign in{% endif %}</button>
+{% if signup %}<a href="{% url 'login' %}">Already registered? Sign in</a>{% else %}<a href="{% url 'signup' %}">New to Finance Tracker? Create an account</a>{% endif %}</form>{% endblock %}

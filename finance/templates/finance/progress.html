@@ -1,0 +1,4 @@
+{% load finance_filters %}
+<div class="goal"><div class="between"><b>{{ goal.goal_name }}</b><span>{{ goal.progress_percentage|floatformat:0 }}%</span></div>
+<progress value="{{ goal.current_amount }}" max="{{ goal.target_amount }}" aria-label="{{ goal.goal_name }}"></progress>
+<small>{{ goal.current_amount|money }} of {{ goal.target_amount|money }}</small></div>

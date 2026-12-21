@@ -1,52 +1,37 @@
-from django.shortcuts import render, redirect
-from django.contrib.auth import login, logout, authenticate
+from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
-from .forms import SignupForm
+from django.contrib.auth.views import LoginView
+from django.shortcuts import redirect, render
+from django.views.decorators.http import require_POST
 
-from django.shortcuts import render
+from .forms import LoginForm, SignupForm
+
 
 def home_view(request):
+    if request.user.is_authenticated:
+        return redirect('finance:dashboard')
     return render(request, 'users/home.html')
 
+
 def signup_view(request):
-    if request.method == "POST":
-        form = SignupForm(request.POST)
-        if form.is_valid():
-            user = form.save()
-            login(request, user)
-            return redirect('finance:dashboard')  # Redirect to finance dashboard
-    else:
-        form = SignupForm()
-    return render(request, "users/signup.html", {"form": form})
+    if request.user.is_authenticated:
+        return redirect('finance:dashboard')
+    form = SignupForm(request.POST if request.method == 'POST' else None)
+    if form.is_valid():
+        login(request, form.save())
+        return redirect('finance:dashboard')
+    return render(request, 'users/auth.html', {'form': form, 'signup': True})
 
-def login_view(request):
-    if request.method == 'POST':
-        username = request.POST.get('username')
-        password = request.POST.get('password')
-        user = authenticate(request, username=username, password=password)
-        if user is not None:
-            login(request, user)
-            next_url = request.POST.get('next') or 'finance:dashboard'  # Default to finance dashboard
-            return redirect(next_url)
-        else:
-            return render(request, 'users/login.html', {
-                'error': 'Invalid credentials',
-                'next': request.GET.get('next', 'finance:dashboard')  # Default to finance dashboard
-            })
-    return render(request, 'users/login.html', {
-        'next': request.GET.get('next', 'finance:dashboard')  # Default to finance dashboard
-    })
 
-from django.contrib.auth.decorators import login_required
-from django.contrib.auth import logout
+login_view = LoginView.as_view(authentication_form=LoginForm, template_name='users/auth.html', redirect_authenticated_user=True)
+
+
+@require_POST
 def logout_view(request):
     logout(request)
-    return redirect("home")  # Redirect to home after logout
+    return redirect('home')
+
 
 @login_required
 def dashboard_view(request):
-    """Dashboard view - decide if you want to keep this or use finance dashboard"""
-    return render(request, 'users/dashboard.html', {
-        'user': request.user,
-        'page_title': 'Dashboard'
-    })
+    return redirect('finance:dashboard')

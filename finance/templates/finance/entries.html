@@ -1,0 +1,8 @@
+{% extends 'finance/base.html' %}{% load finance_filters %}
+{% block content %}
+<div class="grid reverse">{% include 'finance/form.html' with label=kind %}
+<div><section class="panel"><div class="between"><h2>By category</h2>{% include 'finance/period.html' %}</div>
+{% for name, amount, percent in groups %}<div class="goal"><div class="between">{{ name }}<b>{{ amount|money }}</b></div><progress value="{{ percent }}" max="100" aria-label="{{ name }}"></progress></div>{% empty %}<p>No {{ kind }} in this period.</p>{% endfor %}</section>
+<section class="panel"><div class="between"><h2>All time · {{ total|money }}</h2><a href="{% if kind == 'income' %}{% url 'finance:download_income' %}{% else %}{% url 'finance:download_expenses' %}{% endif %}">↓ CSV</a></div>
+{% include 'finance/rows.html' %}</section></div></div>
+{% endblock %}

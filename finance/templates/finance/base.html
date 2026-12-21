@@ -1,387 +1,47 @@
-{% load static %}
-<!DOCTYPE html>
-<html lang="en">
+{% load static %}<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ title|default:"Personal finance" }} · Finance Tracker</title>
+<script>try{document.documentElement.dataset.theme=localStorage.theme||'light'}catch{}</script>
+<link rel="stylesheet" href="{% static 'css/tracker.css' %}">
+<script defer src="{% static 'tracker.js' %}"></script>
+</head><body>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Personal Finance Tracker Application">
-    <title>{% block title %}Finance Tracker{% endblock %}</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- <link rel="stylesheet" href="{% static 'css/base.css' %}"> -->
-    <style>
-        /* GLOBAL STYLES - APPLIED TO ENTIRE APPLICATION */
-        :root {
-            /* Colors */
-            --primary-color: #4361ee;
-            --primary-hover: #3a56d4;
-            --secondary-color: #6c757d;
-            --success-color: #2ecc71;
-            --danger-color: #e74c3c;
-            --warning-color: #f39c12;
-            --info-color: #3498db;
-            --light-bg: #f8f9fa;
-            --dark-bg: #343a40;
-            --text-color: #333;
-            --text-light: #6c757d;
-            --border-color: #e9ecef;
-
-            /* Spacing */
-            --spacing-xs: 0.25rem;
-            --spacing-sm: 0.5rem;
-            --spacing-md: 1rem;
-            --spacing-lg: 1.5rem;
-            --spacing-xl: 2rem;
-
-            /* Typography */
-            --font-main: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            --font-heading: 'Montserrat', sans-serif;
-
-            /* Effects */
-            --border-radius: 0.375rem;
-            --border-radius-lg: 0.5rem;
-            --box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.1);
-            --box-shadow-sm: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
-            --transition: all 0.3s ease;
-        }
-
-        /* BASE STYLES */
-        body {
-            font-family: var(--font-main);
-            background-color: var(--light-bg);
-            color: var(--text-color);
-            line-height: 1.6;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-        }
-
-        /* TYPOGRAPHY */
-        h1,
-        h2,
-        h3,
-        h4,
-        h5,
-        h6 {
-            font-family: var(--font-heading);
-            font-weight: 600;
-        }
-
-        /* LAYOUT */
-        .container {
-            max-width: 1200px;
-        }
-
-        main {
-            flex: 1;
-        }
-
-        /* NAVIGATION */
-        .navbar {
-            box-shadow: var(--box-shadow-sm);
-        }
-
-        .navbar-brand {
-            font-weight: 600;
-        }
-
-        .nav-link {
-            transition: var(--transition);
-        }
-
-        .nav-link:hover {
-            opacity: 0.9;
-        }
-
-        .nav-link.active {
-            font-weight: 500;
-            position: relative;
-        }
-
-        .nav-link.active:after {
-            content: '';
-            position: absolute;
-            bottom: 0;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 50%;
-            height: 2px;
-            background-color: rgba(255, 255, 255, 0.8);
-        }
-
-        /* BUTTONS */
-        .btn {
-            border-radius: var(--border-radius);
-            padding: 0.5rem 1rem;
-            font-weight: 500;
-            transition: var(--transition);
-        }
-
-        .btn-primary {
-            background-color: var(--primary-color);
-            border-color: var(--primary-color);
-        }
-
-        .btn-primary:hover {
-            background-color: var(--primary-hover);
-            border-color: var(--primary-hover);
-        }
-
-        /* ALERTS */
-        .alert {
-            border-radius: var(--border-radius);
-            border: none;
-        }
-
-        .alert-success {
-            background-color: rgba(46, 204, 113, 0.1);
-            color: var(--success-color);
-        }
-
-        .alert-danger {
-            background-color: rgba(231, 76, 60, 0.1);
-            color: var(--danger-color);
-        }
-
-        /* DARK MODE */
-        .dark-mode {
-            background-color: #121212;
-            color: #e0e0e0;
-        }
-
-        .dark-mode .card {
-            background-color: #1e1e1e;
-            color: #e0e0e0;
-        }
-
-        .dark-mode .table {
-            color: #e0e0e0;
-        }
-
-        .dark-mode .table th {
-            background-color: #2d2d2d;
-            color: #e0e0e0;
-        }
-
-        .dark-mode .text-muted {
-            color: #9e9e9e !important;
-        }
-
-        /* Enhanced Dark Mode Styles */
-        .dark-mode {
-            background-color: #121212;
-            color: #e0e0e0;
-        }
-
-        .dark-mode .navbar {
-            background-color: #1a1a1a !important;
-        }
-
-        .dark-mode .card,
-        .dark-mode .modal-content {
-            background-color: #1e1e1e;
-            border-color: #333;
-        }
-
-        .dark-mode .table {
-            color: #e0e0e0;
-            background-color: #1e1e1e;
-        }
-
-        .dark-mode .table th {
-            background-color: #2d2d2d;
-            border-color: #444;
-        }
-
-        .dark-mode .form-control,
-        .dark-mode .form-select {
-            background-color: #2d2d2d;
-            border-color: #444;
-            color: #e0e0e0;
-        }
-
-        .dark-mode .dropdown-menu {
-            background-color: #2d2d2d;
-            border-color: #444;
-        }
-
-        .dark-mode .dropdown-item {
-            color: #e0e0e0;
-        }
-
-        .dark-mode .dropdown-item:hover {
-            background-color: #3d3d3d;
-        }
-
-        .dark-mode .text-muted {
-            color: #9e9e9e !important;
-        }
-
-        .dark-mode .alert {
-            background-color: rgba(30, 30, 30, 0.9);
-            border-color: #444;
-        }
-
-        /* RESPONSIVE ADJUSTMENTS */
-        @media (max-width: 992px) {
-            .navbar-nav {
-                padding-top: var(--spacing-md);
-            }
-
-            .nav-item {
-                margin-bottom: var(--spacing-xs);
-            }
-        }
-
-        @media (max-width: 768px) {
-            .card-body {
-                padding: var(--spacing-md);
-            }
-        }
-    </style>
-    {% block extra_css %}{% endblock %}
-</head>
-
-<body>
-    <!-- COMMON HEADER NAVIGATION -->
-    <header>
-        <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
-            <div class="container">
-                <a class="navbar-brand d-flex align-items-center" href="{% url 'finance:dashboard' %}">
-                    <i class="fas fa-wallet me-2"></i>
-                    <span>Finance Tracker</span>
-                </a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
-                    aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="collapse navbar-collapse" id="navbarNav">
-                    <ul class="navbar-nav ms-auto">
-                        <li class="nav-item">
-                            <a class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}"
-                                href="{% url 'finance:dashboard' %}">
-                                <i class="fas fa-tachometer-alt me-1"></i> Dashboard
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link {% if request.resolver_match.url_name == 'income' %}active{% endif %}"
-                                href="{% url 'finance:income' %}">
-                                <i class="fas fa-money-bill-wave me-1"></i> Income
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link {% if request.resolver_match.url_name == 'expense' %}active{% endif %}"
-                                href="{% url 'finance:expense' %}">
-                                <i class="fas fa-receipt me-1"></i> Expenses
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link {% if request.resolver_match.url_name == 'savings' %}active{% endif %}"
-                                href="{% url 'finance:savings' %}">
-                                <i class="fas fa-piggy-bank me-1"></i> Savings
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link {% if request.resolver_match.url_name == 'transactions' %}active{% endif %}"
-                                href="{% url 'finance:transactions' %}">
-                                <i class="fas fa-exchange-alt me-1"></i> Transactions
-                            </a>
-                        </li>
-                        <!-- Add this near the user dropdown in your navbar -->
-                        <li class="nav-item ms-lg-3">
-                            <button id="theme-toggle" class="btn btn-sm btn-outline-light">
-                                <i class="fas fa-moon" id="theme-icon"></i>
-                            </button>
-                        </li>
-                        <li class="nav-item dropdown ms-lg-3">
-                            <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button"
-                                data-bs-toggle="dropdown" aria-expanded="false">
-                                <i class="fas fa-user-circle me-1"></i> {{ user.username }}
-                            </a>
-                            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
-                                <li><a class="dropdown-item" href="#"><i class="fas fa-user me-2"></i>Profile</a></li>
-                                <li><a class="dropdown-item" href="#"><i class="fas fa-cog me-2"></i>Settings</a></li>
-                                <li>
-                                    <hr class="dropdown-divider">
-                                </li>
-                                <li><a class="dropdown-item" href="{% url 'logout' %}"><i
-                                            class="fas fa-sign-out-alt me-2"></i>Logout</a></li>
-                            </ul>
-                        </li>
-                    </ul>
-                </div>
-            </div>
-        </nav>
-    </header>
-
-    <!-- MAIN CONTENT AREA -->
-    <main class="container mt-4">
-        {% if messages %}
-        {% for message in messages %}
-        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
-            <div class="d-flex align-items-center">
-                {% if message.tags == 'success' %}
-                <i class="fas fa-check-circle me-2"></i>
-                {% elif message.tags == 'error' %}
-                <i class="fas fa-exclamation-circle me-2"></i>
-                {% endif %}
-                <div>{{ message }}</div>
-            </div>
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-        </div>
-        {% endfor %}
-        {% endif %}
-
-        {% block content %}{% endblock %}
-    </main>
-
-    <!-- COMMON FOOTER -->
-    <footer class="bg-light text-center text-lg-start mt-5">
-        <div class="text-center p-3" style="background-color: rgba(0, 0, 0, 0.05);">
-            © {% now "Y" %} Finance Tracker. All rights reserved.
-            <div class="mt-2">
-                <a href="#" class="text-dark me-3"><i class="fab fa-github"></i></a>
-                <a href="#" class="text-dark me-3"><i class="fab fa-twitter"></i></a>
-                <a href="#" class="text-dark"><i class="fab fa-linkedin"></i></a>
-            </div>
-        </div>
-    </footer>
-
-    <!-- COMMON SCRIPTS -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="{% static 'js/base.js' %}"></script>
-    {% block extra_js %}{% endblock %}
-    <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            const themeToggle = document.getElementById('theme-toggle');
-            const themeIcon = document.getElementById('theme-icon');
-            const body = document.body;
-
-            // Check saved preference or use system preference
-            const savedTheme = localStorage.getItem('theme') ||
-                (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-
-            // Apply initial theme
-            if (savedTheme === 'dark') {
-                body.classList.add('dark-mode');
-                themeIcon.classList.replace('fa-moon', 'fa-sun');
-            }
-
-            // Toggle theme
-            themeToggle.addEventListener('click', function () {
-                body.classList.toggle('dark-mode');
-
-                if (body.classList.contains('dark-mode')) {
-                    localStorage.setItem('theme', 'dark');
-                    themeIcon.classList.replace('fa-moon', 'fa-sun');
-                } else {
-                    localStorage.setItem('theme', 'light');
-                    themeIcon.classList.replace('fa-sun', 'fa-moon');
-                }
-            });
-        });
-    </script>
-</body>
-
-</html>
+<symbol id="logo" viewBox="0 0 24 24"><path d="M2 13Q9 -3 16 6L22 15Q15 9 10 17Q5 23 2 13ZM4 19Q8 24 14 18Q18 14 22 18"/></symbol>
+<symbol id="overview" viewBox="0 0 24 24"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/></symbol>
+<symbol id="income" viewBox="0 0 24 24"><path d="M19 5 5 19M5 7v12h12"/></symbol>
+<symbol id="expense" viewBox="0 0 24 24"><path d="M5 19 19 5M7 5h12v12"/></symbol>
+<symbol id="savings" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9M16 12a4 4 0 1 1-4-4M12 12l9-9m-5 1v4h4"/></symbol>
+<symbol id="transactions" viewBox="0 0 24 24"><path d="M3 7h17l-4-4M21 17H4l4 4"/></symbol>
+<symbol id="theme" viewBox="0 0 24 24"><path d="M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z"/></symbol>
+<symbol id="logout" viewBox="0 0 24 24"><path d="M10 4H4v16h6m0-8h11l-4-4m4 4-4 4"/></symbol>
+<symbol id="edit" viewBox="0 0 24 24"><path d="M4 16 17 3l4 4L8 20l-5 1z"/></symbol>
+<symbol id="delete" viewBox="0 0 24 24"><path d="M3 6h18M6 6l1 15h10l1-15M9 6V3h6v3M10 10v7m4-7v7"/></symbol>
+<symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></symbol>
+<symbol id="wealth" viewBox="0 0 24 24"><path d="M3 20h18M4 15l6-6 4 4 7-9m-6 0h6v6"/></symbol>
+</svg>
+{% if user.is_authenticated %}
+<aside>{% include 'finance/brand.html' %}
+<nav>
+<a href="{% url 'finance:dashboard' %}" {% if title == 'Overview' %}aria-current="page"{% endif %}><svg><use href="#overview"/></svg>Overview</a>
+<a href="{% url 'finance:income' %}" {% if title == 'Income' %}aria-current="page"{% endif %}><svg><use href="#income"/></svg>Income</a>
+<a href="{% url 'finance:expense' %}" {% if title == 'Expense' %}aria-current="page"{% endif %}><svg><use href="#expense"/></svg>Expenses</a>
+<a href="{% url 'finance:savings' %}" {% if title == 'Savings' %}aria-current="page"{% endif %}><svg><use href="#savings"/></svg>Savings</a>
+<a href="{% url 'finance:transactions' %}" {% if title == 'Transactions' %}aria-current="page"{% endif %}><svg><use href="#transactions"/></svg>Transactions</a>
+<a href="{% url 'finance:planning' %}" {% if title == 'Planning' %}aria-current="page"{% endif %}><svg viewBox="0 0 24 24"><path d="M3 5h18v16H3zM3 10h18M8 3v4m8-4v4M8 15h4"/></svg>Planning</a>
+<a href="{% url 'finance:wealth' %}" {% if title == 'Wealth' %}aria-current="page"{% endif %}><svg><use href="#wealth"/></svg>Wealth</a>
+<a href="{% url 'finance:reports' %}" {% if title == 'Reports' %}aria-current="page"{% endif %}><svg viewBox="0 0 24 24"><path d="M3 20h18M6 16v-6m6 6V4m6 12V8"/></svg>Reports</a>
+</nav>
+<div class="profile"><b>{{ user.username|first|upper }}</b><span>{{ user.username }}</span>
+<form action="{% url 'logout' %}" method="post">{% csrf_token %}<button class="icon" aria-label="Sign out" title="Sign out"><svg><use href="#logout"/></svg></button></form></div>
+</aside>
+<main><header><h1>{% if title == 'Expense' %}Expenses{% else %}{{ title }}{% endif %}</h1>
+<div class="row"><button class="icon" data-theme-switch aria-label="Toggle dark mode"><svg><use href="#theme"/></svg></button>
+<details><summary class="btn">＋ Add new</summary><div class="menu"><a href="{% url 'finance:income' %}#form">Income</a><a href="{% url 'finance:expense' %}#form">Expense</a><a href="{% url 'finance:savings' %}#form">Savings goal</a></div></details></div></header>
+{% for message in messages %}<p role="status" class="notice {{ message.tags }}">{{ message }}</p>{% endfor %}
+{% block content %}{% endblock %}</main>
+{% else %}
+<div class="public"><header>{% include 'finance/brand.html' %}<div class="row"><button class="icon" data-theme-switch aria-label="Toggle dark mode"><svg><use href="#theme"/></svg></button><a class="btn" href="{% url 'login' %}">Sign in</a></div></header>
+{% block public %}{% endblock %}</div>
+{% endif %}</body></html>

@@ -1,0 +1,12 @@
+{% load finance_filters %}
+{% for item in rows %}
+<div class="entry"><i class="{{ item.kind }}" title="{{ item.kind|title }}"><svg><use href="#{{ item.kind }}"/></svg></i>
+<div><b>{{ item.label }}</b><small>{{ item.note|default:item.kind|truncatechars:55 }}</small></div>
+<time>{{ item.day|date:"d M Y" }}</time>
+<b {% if item.amount > 0 %}class="positive"{% endif %}>{% if item.amount > 0 %}+{% endif %}{{ item.amount|money }}</b>
+{% if kind %}{% include 'finance/actions.html' with pk=item.pk %}{% endif %}</div>
+{% empty %}<p class="empty">{% if query %}No matches. Try a different search.{% else %}No activity yet. Use Add new to record your first entry.{% endif %}</p>{% endfor %}
+{% if rows.has_other_pages %}<div class="between">
+{% if rows.has_previous %}<a href="{% querystring page=rows.previous_page_number %}">← Previous</a>{% endif %}
+{{ rows.number }} / {{ rows.paginator.num_pages }}
+{% if rows.has_next %}<a href="{% querystring page=rows.next_page_number %}">Next →</a>{% endif %}</div>{% endif %}

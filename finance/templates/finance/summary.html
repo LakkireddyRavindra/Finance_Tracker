@@ -1,0 +1,8 @@
+{% load finance_filters %}
+<div class="hero"><span>Available balance</span><strong>{{ balance|money }}</strong>
+<small>After savings and tracked cash movements</small></div>
+<section class="metrics">
+<a class="panel" href="{% url 'finance:income' %}"><i class="income"><svg><use href="#income"/></svg></i><div>Total income<b>{{ income|money }}</b></div></a>
+<a class="panel" href="{% url 'finance:expense' %}"><i class="expense"><svg><use href="#expense"/></svg></i><div>Total expenses<b>{{ expense|money }}</b></div></a>
+<a class="panel" href="{% url 'finance:savings' %}"><i class="savings"><svg><use href="#savings"/></svg></i><div>Set aside<b>{{ savings|money }}</b></div></a>
+</section>
