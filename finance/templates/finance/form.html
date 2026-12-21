@@ -1,0 +1,5 @@
+<form class="panel stack" id="form" method="post">
+<h2>{% if editing %}Edit{% else %}New{% endif %} {{ label }}</h2>
+{% csrf_token %}{{ form.as_div }}
+<button>Save {{ label }}</button>
+{% if editing %}<a href="{% url 'finance:'|add:kind %}">Cancel edit</a>{% endif %}</form>

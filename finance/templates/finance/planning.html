@@ -1,0 +1,26 @@
+{% extends 'finance/base.html' %}{% load finance_filters %}
+{% block content %}
+<div class="plans">
+<section class="panel stack"><h2>Accounts</h2>
+<small>Net income less expenses since tracking began, before savings and wealth adjustments.</small>
+{% for name, amount in balances %}<article class="between">{{ name }}<b>{{ amount|money }}</b></article>{% endfor %}
+<article>
+<div class="between">Loan and investment cash flow<b>{{ cash.wealth|money }}</b></div>
+<div class="between">Less savings<b>{{ cash.savings|money }}</b></div>
+<div class="between">Available cash<b>{{ cash.balance|money }}</b></div>
+<small>These adjustments apply across accounts.</small></article>
+<form class="stack" method="post">{% csrf_token %}{{ account.as_div }}<button name="action" value="account">Add account</button></form></section>
+<section class="panel stack"><h2>{{ month|date:"F" }} budgets</h2>
+<small>Choose an existing category to change its monthly limit.</small>
+{% for b in budgets %}<article><b>{{ b.get_category_display }}</b><progress value="{{ b.spent }}" max="{{ b.limit }}" aria-label="Budget used"></progress>
+{{ b.spent|money }} of {{ b.limit|money }}
+<small {% if b.remaining < 0 %}class="error"{% endif %}>{{ b.remaining|money }} remaining</small></article>{% endfor %}
+<form class="stack" method="post">{% csrf_token %}{{ budget.as_div }}<button name="action" value="budget">Save budget</button></form></section>
+<section class="panel stack"><h2>Monthly transactions</h2>
+<small>Use Post due to record all payments due through today. Missed months are included.</small>
+{% for r in rules %}<article><div class="between"><b>{{ r.description }}</b>{{ r.amount|money }}</div>
+<small>{{ r.account }} · {{ r.get_category_display }} · Next {{ r.next_due }}</small>
+<form method="post" action="{% url 'finance:stop_rule' r.pk %}" data-confirm="Stop future payments?">{% csrf_token %}<button class="soft">Stop schedule</button></form></article>{% endfor %}
+{% if rules %}<form method="post">{% csrf_token %}<button name="action" value="post">Post due</button></form>{% endif %}
+<form class="stack" method="post">{% csrf_token %}{{ rule.as_div }}<button name="action" value="rule">Schedule monthly</button></form></section>
+</div>{% endblock %}

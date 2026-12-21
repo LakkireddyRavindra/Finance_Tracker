@@ -1,6 +1,6 @@
 from django.db import models
 from django.conf import settings
-from datetime import date
+from django.utils import timezone
 import logging
 
 logger = logging.getLogger(__name__)
@@ -20,6 +20,7 @@ class Income(models.Model):
         on_delete=models.CASCADE
     )
     income_type = models.CharField(max_length=20, choices=INCOME_TYPE_CHOICES)
+    account = models.ForeignKey('Account', null=True, blank=True, on_delete=models.PROTECT)
     amount = models.DecimalField(max_digits=12, decimal_places=2)
     date_received = models.DateField()
     description = models.TextField(blank=True, null=True)
@@ -61,6 +62,7 @@ class Expense(models.Model):
         choices=EXPENSE_TYPE_CHOICES,
         default='OTHER'
     )
+    account = models.ForeignKey('Account', null=True, blank=True, on_delete=models.PROTECT)
     amount = models.DecimalField(max_digits=12, decimal_places=2)
     date_incurred = models.DateField()
     source = models.CharField(max_length=20, choices=SOURCE_CHOICES)
@@ -100,7 +102,76 @@ class SavingsGoal(models.Model):
 
     @property
     def days_remaining(self):
-        return (self.target_date - date.today()).days
+        return (self.target_date - timezone.localdate()).days
 
     def __str__(self):
         return f"{self.goal_name} - ₹{self.current_amount}/₹{self.target_amount}"
+
+
+class SavingsMovement(models.Model):
+    goal = models.ForeignKey(SavingsGoal, related_name='movements', on_delete=models.CASCADE)
+    # Positive deposits, negative withdrawals. Older balances remain on the goal.
+    amount = models.DecimalField(max_digits=12, decimal_places=2)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+
+class Account(models.Model):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    name = models.CharField(max_length=60)
+    kind = models.CharField(max_length=20, choices=Expense.SOURCE_CHOICES)
+
+    def __str__(self):
+        return self.name
+
+    class Meta:
+        unique_together = [('user', 'name')]
+
+
+class Budget(models.Model):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    month = models.DateField()
+    category = models.CharField(max_length=20, choices=Expense.EXPENSE_TYPE_CHOICES)
+    limit = models.DecimalField(max_digits=12, decimal_places=2)
+
+    class Meta:
+        unique_together = [('user', 'month', 'category')]
+
+
+class MonthlyRule(models.Model):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    account = models.ForeignKey(Account, on_delete=models.PROTECT)
+    description = models.CharField(max_length=100)
+    category = models.CharField(max_length=20, choices=[
+        ('Income', [('in:' + k, v) for k, v in Income.INCOME_TYPE_CHOICES]),
+        ('Expense', [('out:' + k, v) for k, v in Expense.EXPENSE_TYPE_CHOICES])])
+    amount = models.DecimalField(max_digits=12, decimal_places=2)
+    start = models.DateField()
+    next_due = models.DateField()
+
+
+class Position(models.Model):
+    KINDS = [('holding', 'Investment'), ('borrowed', 'I owe'), ('lent', 'Owed to me')]
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    kind = models.CharField(max_length=10, choices=KINDS)
+    name = models.CharField(max_length=90)
+    principal = models.DecimalField(max_digits=12, decimal_places=2)
+    value = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
+    due = models.DateField(null=True, blank=True)
+    tracked = models.BooleanField(default=False)
+    opened = models.DateField(default=timezone.localdate)
+    updated = models.DateTimeField(auto_now=True)
+
+    @property
+    def outstanding(self):
+        return self.principal - sum(p.amount for p in self.payments.all())
+
+    @property
+    def gain(self):
+        return self.value - self.principal
+
+
+class Repayment(models.Model):
+    position = models.ForeignKey(Position, on_delete=models.CASCADE, related_name='payments')
+    amount = models.DecimalField(max_digits=12, decimal_places=2)
+    day = models.DateField(default=timezone.localdate)
+    tracked = models.BooleanField(default=True)

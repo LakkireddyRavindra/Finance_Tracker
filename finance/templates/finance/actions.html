@@ -1,0 +1,2 @@
+<div class="row"><a class="icon" href="{% url 'finance:edit_'|add:kind pk %}#form" aria-label="Edit {{ kind }}"><svg><use href="#edit"/></svg></a>
+<form action="{% url 'finance:delete_'|add:kind pk %}" method="post" data-confirm="Delete this {{ kind }}{% if kind == 'savings' %} goal and its history? Saved funds will return to your available balance{% endif %}?">{% csrf_token %}<button class="icon" aria-label="Delete {{ kind }}"><svg><use href="#delete"/></svg></button></form></div>

@@ -32,6 +32,7 @@ class ExpenseAdmin(admin.ModelAdmin):
 
 @admin.register(SavingsGoal)
 class SavingsGoalAdmin(admin.ModelAdmin):
+    readonly_fields = ('current_amount',)
     list_display = ('user', 'goal_name', 'current_amount', 'target_amount', 'target_date', 'progress_display')
     list_filter = ('target_date',)
     search_fields = ('goal_name', 'description')

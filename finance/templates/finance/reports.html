@@ -1,0 +1,25 @@
+{% extends 'finance/base.html' %}{% load finance_filters %}
+{% block content %}
+<div class="between report-tools">
+<form class="row"><input type="month" aria-label="Report month" name="month" value="{{ month }}" max="{{ today|date:'Y-m' }}" required><button>Apply</button></form>
+<div class="row"><a class="btn soft" href="?month={{ month }}&format=pdf">↓ PDF</a>
+<a class="btn soft" href="?month={{ month }}&format=xlsx">↓ Excel</a></div></div>
+<div class="hero">Available cash · {{ end|date:"j F Y" }}<strong>{{ closing|money }}</strong>
+<small>Opening {{ opening|money }} · Change {{ balance|money }}</small></div>
+<div class="grid"><section class="panel">
+<h2>Monthly comparison</h2>
+<p>{{ start|date:'j M Y' }} – {{ end|date:'j M Y' }} vs {{ prior_start|date:'j M Y' }} – {{ prior_end|date:'j M Y' }}</p>
+{% for label, amount, previous, change in comparison %}
+<div class="report-line"><div class="between">{{ label }}<b>{{ amount|money }}</b></div>
+<small>Previous {{ previous|money }} · Change {% if change > 0 %}+{% endif %}{{ change|money }}</small></div>
+{% endfor %}
+</section><section class="panel"><h2>Where you spent</h2>
+{% for category, amount, share in groups %}
+<div class="goal"><div class="between"><b>{{ category }}</b>{{ amount|money }}</div>
+<progress aria-label="{{ category }}" max="100" value="{{ share }}"></progress><small>{{ share }}% of expenses</small></div>
+{% empty %}<p>No expenses recorded for this period.</p>{% endfor %}
+</section></div>
+<section class="panel"><h2>Cash movements · {{ selected|length }}</h2>
+<p>Deposits into savings reduce available cash. Withdrawals restore it. Loan principal and investment purchases are separate from income and expenses.</p>
+{% if selected %}{% include 'finance/rows.html' with rows=selected %}{% else %}<p>No movements this month.</p>{% endif %}
+</section>{% endblock %}

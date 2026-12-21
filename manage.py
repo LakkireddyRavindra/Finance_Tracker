@@ -7,6 +7,9 @@ import sys
 def main():
     """Run administrative tasks."""
     os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'finance_tracker.settings')
+    if sys.argv[1:2] == ['runserver'] and os.name == 'nt' and 'DATABASE_URL' not in os.environ:
+        from run_local import configure_local
+        configure_local()
     try:
         from django.core.management import execute_from_command_line
     except ImportError as exc:

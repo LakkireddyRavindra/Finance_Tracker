@@ -1,0 +1,3 @@
+<form method="get"><select aria-label="Chart period" name="months" data-period>
+<option value="1" {% if count == 1 %}selected{% endif %}>This month</option><option value="3" {% if count == 3 %}selected{% endif %}>3 months</option><option value="6" {% if count == 6 %}selected{% endif %}>6 months</option><option value="12" {% if count == 12 %}selected{% endif %}>12 months</option>
+</select><noscript><button>Apply</button></noscript></form>
