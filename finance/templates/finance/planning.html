@@ -1,26 +1,38 @@
 {% extends 'finance/base.html' %}{% load finance_filters %}
 {% block content %}
-<div class="plans">
-<section class="panel stack"><h2>Accounts</h2>
-<small>Net income less expenses since tracking began, before savings and wealth adjustments.</small>
+<div class="flow-nav tabs">
+{% for code, label in tabs %}<a href="?tab={{ code }}" {% if tab == code %}aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+</div><div class="single-pane">
+{% if tab == 'account' %}
+<section class="panel stack" id="accounts"><h2>Accounts</h2>
 {% for name, amount in balances %}<article class="between">{{ name }}<b>{{ amount|money }}</b></article>{% endfor %}
-<article>
-<div class="between">Loan and investment cash flow<b>{{ cash.wealth|money }}</b></div>
-<div class="between">Less savings<b>{{ cash.savings|money }}</b></div>
 <div class="between">Available cash<b>{{ cash.balance|money }}</b></div>
-<small>These adjustments apply across accounts.</small></article>
-<form class="stack" method="post">{% csrf_token %}{{ account.as_div }}<button name="action" value="account">Add account</button></form></section>
+<a href="{% url 'finance:transactions' %}#transfer">Move money between accounts</a>
+<div class="flow-nav">{% for a in accounts %}<a href="?account={{ a.pk }}#accounts">Edit {{ a.name }}</a>{% endfor %}</div>
+<h3>{% if editing %}Edit account{% else %}Add account{% endif %}</h3><small>For cash in hand, select Cash. Enter only the balance held before the income and expenses you record here.</small>
+<form class="stack" method="post">{% csrf_token %}{{ account.as_div }}<button name="action" value="account">{% if editing %}Save changes{% else %}Add account{% endif %}</button>{% if editing %}<a href="{% url 'finance:planning' %}">Cancel edit</a>{% endif %}</form></section>
+{% elif tab == 'budget' %}
 <section class="panel stack"><h2>{{ month|date:"F" }} budgets</h2>
 <small>Choose an existing category to change its monthly limit.</small>
 {% for b in budgets %}<article><b>{{ b.get_category_display }}</b><progress value="{{ b.spent }}" max="{{ b.limit }}" aria-label="Budget used"></progress>
 {{ b.spent|money }} of {{ b.limit|money }}
 <small {% if b.remaining < 0 %}class="error"{% endif %}>{{ b.remaining|money }} remaining</small></article>{% endfor %}
 <form class="stack" method="post">{% csrf_token %}{{ budget.as_div }}<button name="action" value="budget">Save budget</button></form></section>
+{% elif tab == 'rule' %}
 <section class="panel stack"><h2>Monthly transactions</h2>
-<small>Use Post due to record all payments due through today. Missed months are included.</small>
+<small>Automatic entries are checked every five minutes while run_local.py is running. Insufficient funds leave automatic payments pending. Post due includes all missed months. No money moves at your bank.</small>
 {% for r in rules %}<article><div class="between"><b>{{ r.description }}</b>{{ r.amount|money }}</div>
 <small>{{ r.account }} · {{ r.get_category_display }} · Next {{ r.next_due }}</small>
+<form method="post" action="{% url 'finance:toggle_rule' r.pk %}">{% csrf_token %}
+<button class="soft" name="mode" value="{% if r.automatic %}manual{% else %}automatic{% endif %}">{% if r.automatic %}Switch to manual{% else %}Enable automatic posting{% endif %}</button></form>
 <form method="post" action="{% url 'finance:stop_rule' r.pk %}" data-confirm="Stop future payments?">{% csrf_token %}<button class="soft">Stop schedule</button></form></article>{% endfor %}
 {% if rules %}<form method="post">{% csrf_token %}<button name="action" value="post">Post due</button></form>{% endif %}
 <form class="stack" method="post">{% csrf_token %}{{ rule.as_div }}<button name="action" value="rule">Schedule monthly</button></form></section>
-</div>{% endblock %}
+{% else %}
+<section class="panel stack"><h2>Check a balance</h2>
+<small>Compare your account with a bank statement or a cash count. Exclude funds already set aside in goals. This check never changes your balance.</small>
+<form class="stack" method="post">{% csrf_token %}{{ check.as_div }}<button name="action" value="check">Compare balance</button></form>
+{% for c in checks %}<article class="report-line"><div class="between"><b>{{ c.account }}</b><span>{% if c.difference %}Difference {{ c.difference|money }}{% else %}Matched{% endif %}</span></div>
+<small>{{ c.checked_at|date:'d M Y, H:i' }} · Recorded {{ c.recorded|money }} · Actual {{ c.actual|money }}</small>
+{% if c.difference %}<a href="{% url 'finance:transactions' %}?q={{ c.account.name|urlencode }}">Review transactions →</a>{% endif %}</article>{% endfor %}
+</section>{% endif %}</div>{% endblock %}

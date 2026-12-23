@@ -1,7 +1,14 @@
 {% extends 'finance/base.html' %}{% load finance_filters %}
 {% block content %}
 {% include 'finance/summary.html' %}
-<a class="panel between worth" href="{% url 'finance:wealth' %}"><h2>Net worth · {{ net_worth|money }}</h2>Investments &amp; debts →</a>
+{% include 'finance/net_worth.html' %}
+{% if flags %}<a class="panel between worth" href="{% url 'finance:reports' %}?review=1#review">{{ flags }} payment{{ flags|pluralize }} to review this month <span>Review spending →</span></a>{% endif %}
+{% if upcoming %}
+<section class="panel worth"><div class="between"><h2>Payment reminders</h2><small>Overdue and next 30 days</small></div>
+{% for day, label, name, amount, route in upcoming %}
+<div class="between report-line"><div><a href="{% url route %}{% if route == 'finance:planning' %}?tab=rule{% endif %}">{{ name }}</a><small>{{ label }} · {% if day < today %}Overdue · {% endif %}{{ day|date:'d M Y' }}</small></div><b>{{ amount|money }}</b></div>
+{% endfor %}</section>
+{% endif %}
 <div class="grid"><section class="panel"><div class="between"><h2>Cash flow</h2><a href="{% url 'finance:reports' %}">Reports</a>{% include 'finance/period.html' %}</div>
 <p class="legend"><span>Income</span><span>Expenses</span></p>
 <div class="bars">

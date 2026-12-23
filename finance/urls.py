@@ -1,10 +1,19 @@
 from django.urls import path
-from . import views, planning, wealth, reports
+from . import views, planning, wealth, reports, portfolio, insights
 from .models import Expense, Income, SavingsGoal
 
 app_name = 'finance'
 
 urlpatterns = [
+    path('reports/review/<int:pk>/', insights.classify, name='classify'),
+    path('planning/<int:pk>/mode/', planning.toggle_rule, name='toggle_rule'),
+    path('investments/', wealth.wealth, {'section': 'holding'}, name='investments'),
+    path('assets/', wealth.wealth, {'section': 'asset'}, name='assets'),
+    path('investments/<int:pk>/pay/', portfolio.post_payment, name='contribute'),
+    path('insurance/', portfolio.insurance, name='insurance'),
+    path('insurance/<int:pk>/', portfolio.insurance, name='edit_policy'),
+    path('insurance/<int:pk>/pay/', portfolio.post_payment, {'policy': True}, name='premium'),
+    path('transactions/assign/', views.assign, name='assign'),
     path('reports/', reports.reports, name='reports'),
     path('wealth/', wealth.wealth, name='wealth'),
     path('wealth/<int:pk>/', wealth.wealth, name='edit_position'),

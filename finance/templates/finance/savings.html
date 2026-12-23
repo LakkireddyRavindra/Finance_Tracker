@@ -1,12 +1,16 @@
 {% extends 'finance/base.html' %}{% load finance_filters %}
 {% block content %}
-<div class="grid reverse">{% include 'finance/form.html' with label='goal' kind='savings' %}
-<div><div class="between panel"><h2>Set aside · {{ total|money }}</h2><a href="{% url 'finance:download_savings' %}">↓ CSV</a></div>
+{% include 'finance/portfolio_nav.html' %}
+<div class="single-pane">{% if editing or request.GET.new or form.errors or not goals %}{% include 'finance/form.html' with label='goal' kind='savings' %}
+{% if goals and not editing %}<a href="{% url 'finance:savings' %}">Cancel</a>{% endif %}
+{% else %}<div class="between panel"><a href="?new=1#form" class="btn">+ Add goal</a><h2>Set aside · {{ total|money }}</h2><a href="{% url 'finance:download_savings' %}">↓ CSV</a></div>
 {% for goal in goals %}<section class="panel"><div class="between"><small>{% if goal.current_amount >= goal.target_amount %}Completed{% elif goal.days_remaining < 0 %}Overdue{% else %}Due{% endif %} · {{ goal.target_date }}</small>
 {% include 'finance/actions.html' with kind='savings' pk=goal.pk %}</div>
 {% include 'finance/progress.html' %}<p>{{ goal.description|default:'' }}</p>
-<form class="row move" method="post" action="{% url 'finance:movement' goal.pk %}">{% csrf_token %}
-<input aria-label="Amount for {{ goal.goal_name }}" name="amount" type="number" required min=".01" step=".01" placeholder="₹ Amount">
-<button name="action" value="deposit">Deposit</button><button class="soft" name="action" value="withdraw">Withdraw</button></form>
-</section>{% empty %}<p class="panel">Create a goal to start setting money aside. Deposits reduce your available balance. Withdrawals restore it.</p>{% endfor %}</div></div>
-{% endblock %}
+<details class="drawer"><summary>Deposit or withdraw</summary><form class="stack move" method="post" action="{% url 'finance:movement' goal.pk %}">{% csrf_token %}
+<label>Cash account {{ movement.account }}</label>
+<label>Income this month · deposits only {{ movement.funding }}</label>
+<small>Withdrawals return to the selected account. They do not count as new income.</small>
+<div class="row"><input aria-label="Amount for {{ goal.goal_name }}" name="amount" type="number" required min=".01" step=".01" placeholder="₹ Amount">
+<button name="action" value="deposit">Deposit</button><button class="soft" name="action" value="withdraw">Withdraw</button></div></form></details>
+</section>{% endfor %}{% endif %}</div>{% endblock %}

@@ -1,5 +1,25 @@
-{% extends 'finance/base.html' %}
-{% block content %}{% include 'finance/summary.html' %}
+{% extends 'finance/base.html' %}{% load finance_filters %}
+{% block content %}
+{% include 'finance/flow_nav.html' %}
+{% include 'finance/locations.html' %}
+{% if unassigned and accounts %}
+<section class="panel allocation"><h2>Confirm missing locations</h2><small>Assign each entry to the account it affected. This does not move any money.</small>
+{% for row in unassigned %}
+<form class="between report-line" action="{% url 'finance:assign' %}" method="post">{% csrf_token %}
+<input type="hidden" name="entry" value="{{ row.pk }}"><input type="hidden" name="kind" value="{{ row.kind }}">
+<div>{{ row.label }} · {{ row.amount|money }}<small>{{ row.day }} · {{ row.note|default:row.kind }}</small></div>
+<div class="row"><select name="account" aria-label="Account for {{ row.label }}" required><option value="">Select account</option>{% for account in accounts %}<option value="{{ account.pk }}">{{ account.name }}</option>{% endfor %}</select><button>Assign</button></div>
+</form>{% endfor %}</section>{% endif %}
+{% if allocations %}<section class="panel allocation"><h2>Income allocations</h2>
+<small>Only payments linked to an income reduce its unallocated amount. Check your account balance before spending.</small>
+{% for entry, left in allocations %}<div class="between report-line"><div>{{ entry.label }} #{{ entry.pk }} · {{ entry.day }}<small>{{ entry.location }} · Received {{ entry.amount|money }}</small></div><b>{{ left|money }} unallocated</b></div>{% endfor %}</section>{% endif %}
+<div class="grid reverse">
+<form id="transfer" class="panel stack" method="post" action="{% url 'finance:transactions' %}#transfer">
+<h2>Move money</h2>
+<small>Move cash between two accounts without recording income or spending.</small>
+{% csrf_token %}{{ transfer.as_div }}
+<button>Transfer</button>
+<a href="{% url 'finance:planning' %}#accounts">Add a bank, wallet or cash account →</a></form>
 <section class="panel"><div class="between"><h2>Activity</h2><a href="{% url 'finance:download_transactions' %}">↓ Export all CSV</a></div>
-<form class="row search"><input type="search" name="q" value="{{ query }}" placeholder="Category, note or YYYY-MM" aria-label="Search activity"><button>Search</button></form>
-{% include 'finance/rows.html' %}</section>{% endblock %}
+<form class="row search"><input type="search" name="q" value="{{ query }}" placeholder="Account, category, note or YYYY-MM" aria-label="Search activity"><button>Search</button></form>
+{% include 'finance/rows.html' %}</section></div>{% endblock %}

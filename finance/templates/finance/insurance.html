@@ -1,0 +1,25 @@
+{% extends 'finance/base.html' %}{% load finance_filters %}
+{% block content %}{% include 'finance/portfolio_nav.html' %}
+<div class="single-pane">{% if editing or request.GET.new or form.errors or not policies %}
+<form class="panel stack smart" id="form" method="post" data-section="policy">{% csrf_token %}
+<h2>{% if editing %}Edit{% else %}New{% endif %} policy</h2>
+{{ form.non_field_errors }}
+{% for field in form %}<div data-field="{{ field.name }}">{{ field.as_field_group }}</div>{% endfor %}
+<small>Adding a policy does not deduct a premium. Only cash value counts toward net worth.</small>
+<button>Save policy</button>{% if editing or policies %}<a href="{% url 'finance:insurance' %}">Cancel</a>{% endif %}
+</form>{% else %}
+<div class="between worth"><h2>Policies</h2><a class="btn" href="?new=1#form">+ Add policy</a></div>
+{% for item in policies %}
+<section class="panel record">
+<div class="between"><span class="tag">{{ item.get_kind_display }}</span><a href="{% url 'finance:edit_policy' item.pk %}#form">Edit</a></div>
+<h2>{{ item.name }}</h2>
+<div class="pair"><div><small>Cover</small><b>{{ item.coverage|money }}</b></div><div><small>{{ item.get_frequency_display }} premium</small><b>{{ item.premium|money }}</b></div></div>
+{% if item.cash_value %}<p>Cash value {{ item.cash_value|money }}</p>{% endif %}
+{% if item.expiry %}<p>Expires {{ item.expiry }}</p>{% endif %}
+{% if item.expiry and item.expiry < today %}<p>Expired · Update your policy to renew.</p>
+{% elif item.expiry and item.next_date > item.expiry %}<p>No more premiums due before expiry.</p>
+{% else %}<p {% if item.next_date <= today %}class="due"{% endif %}>Premium due {{ item.next_date }}</p>
+{% include 'finance/posting.html' with policy=True %}{% endif %}
+{% if item.premiums.all %}<details class="drawer"><summary>Premium history</summary>{% for payment in item.premiums.all %}<div class="between report-line"><small>{{ payment.date_incurred }} · {{ payment.account }}</small><b>{{ payment.amount|money }}</b></div>{% endfor %}</details>{% endif %}
+</section>
+{% endfor %}{% endif %}</div>{% endblock %}

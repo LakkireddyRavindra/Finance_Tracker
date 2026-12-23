@@ -1,0 +1,19 @@
+{% load finance_filters %}
+<section class="panel worth" id="review">
+<div class="between"><h2>Spending review</h2><b>Marked avoidable · {{ avoidable|money }}</b></div>
+<small>Only expenses you mark as avoidable count toward this total. Your balance stays unchanged.</small>
+{% if flagged %}<details class="drawer" {% if request.GET.review %}open{% endif %}><summary>Review {{ flagged|length }} flagged payment{{ flagged|length|pluralize }}</summary>
+{% for item, reasons in flagged %}
+<article class="report-line">
+<div class="between"><b>{{ item.description|default:item.get_expense_type_display }}</b><b>{{ item.amount|money }}</b></div>
+<small>{{ item.date_incurred }} · {{ item.get_expense_type_display }} · {{ item.account|default:'Unassigned' }}</small>
+<p>{{ reasons|join:' · ' }}</p>
+<form class="flow-nav" method="post" action="{% url 'finance:classify' item.pk %}">{% csrf_token %}
+<button name="review" value="necessary">Necessary</button><button class="soft" name="review" value="avoidable">Avoidable</button><button class="soft" name="review" value="reviewed">Reviewed</button>
+</form></article>{% endfor %}</details>
+{% else %}<p>No payments awaiting review.</p>{% endif %}
+{% if reviewed %}<details class="drawer"><summary>Reviewed · {{ reviewed|length }}</summary>
+{% for item in reviewed %}<form class="between report-line" method="post" action="{% url 'finance:classify' item.pk %}">{% csrf_token %}
+<div>{{ item.description|default:item.get_expense_type_display }} · {{ item.amount|money }}<small>{{ item.date_incurred }} · {{ item.get_review_display }}</small></div>
+<button class="soft" name="review" value="">Undo</button></form>{% endfor %}</details>{% endif %}
+</section>

@@ -1,0 +1,8 @@
+<details class="drawer"><summary>{% if policy %}Record premium{% else %}Add contribution{% endif %}</summary>
+<form class="stack" method="post" action="{% if policy %}{% url 'finance:premium' item.pk %}{% else %}{% url 'finance:contribute' item.pk %}{% endif %}">
+{% csrf_token %}<input type="hidden" name="due" value="{{ item.next_date|date:'Y-m-d' }}">
+<div class="pair"><label>Amount (₹)<input name="amount" type="number" min="0.01" step=".01" required value="{% if policy %}{{ item.premium }}{% else %}{{ item.installment|default_if_none:'' }}{% endif %}"></label>
+<label>Paid on {{ posting.day }}</label></div>
+<label>Paid from {{ posting.account }}</label><label>Funding {{ posting.funding }}</label>
+<small>{% if policy %}Saves one insurance expense and advances the due date.{% else %}Adds to cost and current value. Update market value separately.{% if item.next_date %} Advances the monthly schedule once.{% endif %}{% endif %}</small>
+<button>Confirm payment</button></form></details>

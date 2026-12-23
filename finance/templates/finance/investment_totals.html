@@ -1,0 +1,10 @@
+{% load finance_filters %}
+<div class="invested-summary">
+<h3>Investment contributions</h3>
+<div class="worth-line"><span>Initial investments</span><b>{{ initial_investment|money }}</b></div>
+<div class="worth-line"><span>Additional contributions</span><b>{{ additions|money }}</b></div>
+<div class="worth-line subtotal"><span>Total contributed</span><b>{{ contributions|money }}</b></div>
+<div class="worth-line"><span>Gain / loss</span><b {% if market_change > 0 %}class="positive"{% endif %}>{{ market_change|money }}</b></div>
+<div class="worth-line subtotal"><span>Current investment value</span><b>{{ invested|money }}</b></div>
+<small>Net worth includes the current value once. It already includes your contributions and gains or losses.</small>
+</div>

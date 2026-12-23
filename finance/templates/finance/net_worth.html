@@ -1,0 +1,26 @@
+{% load finance_filters %}
+<section class="panel worth worth-summary" aria-label="Net worth breakdown">
+<div class="between worth-head"><div><h2>Net worth</h2><strong>{{ net_worth|money }}</strong></div>
+<div><small>Total assets {{ total_assets|money }}</small><small>Less outstanding debt {{ owed|money }}</small></div></div>
+<div class="worth-columns">
+<div class="worth-lines">
+<div class="worth-line"><a href="{% url 'finance:transactions' %}">Current available balance</a><b>{{ balance|money }}</b></div>
+<div class="cash-lines">
+<div class="worth-line"><span>Cash in hand</span><span>{{ in_hand|money }}</span></div>
+<div class="worth-line"><span>Bank accounts</span><span>{{ bank|money }}</span></div>
+<div class="worth-line"><span>Digital wallets</span><span>{{ wallets|money }}</span></div>
+{% for kind, amount in other_locations %}<div class="worth-line"><span>{{ kind }}</span><span>{{ amount|money }}</span></div>{% endfor %}
+</div>
+<div class="worth-line"><a href="{% url 'finance:savings' %}">Goal savings</a><b>{{ savings|money }}</b></div>
+<div class="worth-line subtotal"><span>Cash including savings</span><b>{{ cash|money }}</b></div>
+<div class="worth-line"><a href="{% url 'finance:investments' %}">Investments today</a><b>{{ invested|money }}</b></div>
+<div class="worth-line"><a href="{% url 'finance:assets' %}">Physical assets · your share</a><b>{{ physical|money }}</b></div>
+<div class="worth-line"><a href="{% url 'finance:insurance' %}">Policy cash value</a><b>{{ policy_value|money }}</b></div>
+<div class="worth-line"><a href="{% url 'finance:wealth' %}">Owed to you</a><b>{{ lent|money }}</b></div>
+<div class="worth-line"><a href="{% url 'finance:wealth' %}">Less debt you owe</a><b>{{ owed|money }}</b></div>
+</div>
+<div class="worth-context">{% include 'finance/investment_totals.html' %}
+<details class="drawer"><summary>Balances by account</summary>
+{% for name, kind, amount in locations %}<div class="worth-line"><span>{{ name }}<small>{{ kind }}</small></span><b>{{ amount|money }}</b></div>{% empty %}<p>No accounts added yet.</p>{% endfor %}
+<a href="{% url 'finance:planning' %}#accounts">Manage accounts →</a></details></div>
+</div></section>
