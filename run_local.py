@@ -27,4 +27,9 @@ if __name__ == '__main__':
 
     django.setup()
     call_command('migrate', interactive=False)
-    call_command('runserver', ADDRESS, use_reloader=False)
+    from finance.automation import start_worker
+    stop = start_worker()
+    try:
+        call_command('runserver', ADDRESS, use_reloader=False)
+    finally:
+        stop.set()

@@ -1,0 +1,5 @@
+<div class="flow-nav tabs" aria-label="Savings and investments">
+<a href="{% url 'finance:savings' %}" {% if title == 'Savings' %}aria-current="page"{% endif %}>Goals</a>
+<a href="{% url 'finance:investments' %}" {% if title == 'Investments' %}aria-current="page"{% endif %}>Investments</a>
+<a href="{% url 'finance:insurance' %}" {% if title == 'Insurance' %}aria-current="page"{% endif %}>Insurance</a>
+</div>

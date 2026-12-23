@@ -1,0 +1,8 @@
+{% load finance_filters %}
+<section class="panel locations">
+<div class="between"><h2>Where your money is</h2><a href="{% url 'finance:planning' %}#accounts">+ Add account</a></div>
+<div class="pockets">{% for name, type, amount in locations %}
+<div class="pocket"><small>{{ type }}</small><b>{{ name }}</b><strong {% if amount < 0 %}class="negative"{% endif %}>{{ amount|money }}</strong></div>
+{% empty %}<p>Add a bank account, cash in hand or a wallet to start tracking balances.</p>{% endfor %}</div>
+<div class="between"><small>Available after savings · All locations</small><b>{{ balance|money }}</b></div>
+</section>

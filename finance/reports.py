@@ -9,6 +9,7 @@ from django.shortcuts import render
 from django.utils import timezone
 from django.views.decorators.cache import never_cache
 
+from .insights import review_month
 from .services import activity, summary
 
 
@@ -30,7 +31,9 @@ def statement(rows, start, today):
     groups = [(name, amount, round(amount * 100 / current['expense'], 1))
               for name, amount in categories.most_common()] if current['expense'] else []
     comparison = []
-    for key, label in [('income', 'Income'), ('expense', 'Expenses'), ('savings', 'Net savings deposits'),
+    for totals in (current, prior):
+        totals['savings'] -= totals['reserves']
+    for key, label in [('opening_cash', 'Opening balances added'), ('income', 'Income'), ('expense', 'Expenses'), ('savings', 'Net savings deposits'),
                        ('wealth', 'Investment and loan cash flow'), ('balance', 'Available cash change')]:
         comparison.append((label, current[key], prior[key], current[key] - prior[key]))
     return dict(start=start, end=end, prior_start=prior_start, prior_end=prior_end,
@@ -54,4 +57,5 @@ def reports(request):
     if fmt in ('pdf', 'xlsx'):
         from .exports import download_report
         return download_report(data, fmt)
+    data.update(review_month(request.user, data))
     return render(request, 'finance/reports.html', dict(title='Reports', today=today, month=month, **data))

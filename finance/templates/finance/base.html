@@ -3,8 +3,8 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{{ title|default:"Personal finance" }} · Finance Tracker</title>
 <script>try{document.documentElement.dataset.theme=localStorage.theme||'light'}catch{}</script>
-<link rel="stylesheet" href="{% static 'css/tracker.css' %}">
-<script defer src="{% static 'tracker.js' %}"></script>
+<link rel="stylesheet" href="{% static 'css/tracker.css' %}?v=9">
+<script defer src="{% static 'tracker.js' %}?v=8"></script>
 </head><body>
 <svg style="display:none" xmlns="http://www.w3.org/2000/svg">
 
@@ -25,12 +25,10 @@
 <aside>{% include 'finance/brand.html' %}
 <nav>
 <a href="{% url 'finance:dashboard' %}" {% if title == 'Overview' %}aria-current="page"{% endif %}><svg><use href="#overview"/></svg>Overview</a>
-<a href="{% url 'finance:income' %}" {% if title == 'Income' %}aria-current="page"{% endif %}><svg><use href="#income"/></svg>Income</a>
-<a href="{% url 'finance:expense' %}" {% if title == 'Expense' %}aria-current="page"{% endif %}><svg><use href="#expense"/></svg>Expenses</a>
-<a href="{% url 'finance:savings' %}" {% if title == 'Savings' %}aria-current="page"{% endif %}><svg><use href="#savings"/></svg>Savings</a>
-<a href="{% url 'finance:transactions' %}" {% if title == 'Transactions' %}aria-current="page"{% endif %}><svg><use href="#transactions"/></svg>Transactions</a>
+<a href="{% url 'finance:transactions' %}" {% if title == 'Money flow' or title == 'Income' or title == 'Expense' %}aria-current="page"{% endif %}><svg><use href="#transactions"/></svg>Money flow</a>
+<a href="{% url 'finance:savings' %}" {% if title == 'Savings' or title == 'Investments' or title == 'Insurance' %}aria-current="page"{% endif %}><svg><use href="#savings"/></svg>Savings</a>
 <a href="{% url 'finance:planning' %}" {% if title == 'Planning' %}aria-current="page"{% endif %}><svg viewBox="0 0 24 24"><path d="M3 5h18v16H3zM3 10h18M8 3v4m8-4v4M8 15h4"/></svg>Planning</a>
-<a href="{% url 'finance:wealth' %}" {% if title == 'Wealth' %}aria-current="page"{% endif %}><svg><use href="#wealth"/></svg>Wealth</a>
+<a href="{% url 'finance:wealth' %}" {% if title == 'Wealth' or title == 'Assets' %}aria-current="page"{% endif %}><svg><use href="#wealth"/></svg>Wealth</a>
 <a href="{% url 'finance:reports' %}" {% if title == 'Reports' %}aria-current="page"{% endif %}><svg viewBox="0 0 24 24"><path d="M3 20h18M6 16v-6m6 6V4m6 12V8"/></svg>Reports</a>
 </nav>
 <div class="profile"><b>{{ user.username|first|upper }}</b><span>{{ user.username }}</span>
@@ -38,7 +36,7 @@
 </aside>
 <main><header><h1>{% if title == 'Expense' %}Expenses{% else %}{{ title }}{% endif %}</h1>
 <div class="row"><button class="icon" data-theme-switch aria-label="Toggle dark mode"><svg><use href="#theme"/></svg></button>
-<details><summary class="btn">＋ Add new</summary><div class="menu"><a href="{% url 'finance:income' %}#form">Income</a><a href="{% url 'finance:expense' %}#form">Expense</a><a href="{% url 'finance:savings' %}#form">Savings goal</a></div></details></div></header>
+<details><summary class="btn">＋ Add new</summary><div class="menu"><a href="{% url 'finance:income' %}#form">Income</a><a href="{% url 'finance:expense' %}#form">Expense</a><a href="{% url 'finance:savings' %}?new=1#form">Savings goal</a><a href="{% url 'finance:transactions' %}#transfer">Transfer</a><a href="{% url 'finance:planning' %}#accounts">Account</a><a href="{% url 'finance:investments' %}?new=1#form">Investment</a><a href="{% url 'finance:insurance' %}?new=1#form">Insurance</a><a href="{% url 'finance:assets' %}?new=1#form">Physical asset</a><a href="{% url 'finance:wealth' %}?new=1#form">Debt</a></div></details></div></header>
 {% for message in messages %}<p role="status" class="notice {{ message.tags }}">{{ message }}</p>{% endfor %}
 {% block content %}{% endblock %}</main>
 {% else %}

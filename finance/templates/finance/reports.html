@@ -19,6 +19,7 @@
 <progress aria-label="{{ category }}" max="100" value="{{ share }}"></progress><small>{{ share }}% of expenses</small></div>
 {% empty %}<p>No expenses recorded for this period.</p>{% endfor %}
 </section></div>
+{% include 'finance/insights.html' %}
 <section class="panel"><h2>Cash movements · {{ selected|length }}</h2>
 <p>Deposits into savings reduce available cash. Withdrawals restore it. Loan principal and investment purchases are separate from income and expenses.</p>
 {% if selected %}{% include 'finance/rows.html' with rows=selected %}{% else %}<p>No movements this month.</p>{% endif %}

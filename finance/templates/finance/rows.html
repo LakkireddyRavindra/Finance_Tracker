@@ -1,9 +1,9 @@
 {% load finance_filters %}
 {% for item in rows %}
-<div class="entry"><i class="{{ item.kind }}" title="{{ item.kind|title }}"><svg><use href="#{{ item.kind }}"/></svg></i>
-<div><b>{{ item.label }}</b><small>{{ item.note|default:item.kind|truncatechars:55 }}</small></div>
+<div class="entry"><i class="{{ item.kind }}" title="{{ item.kind|title }}"><svg><use href="#{% if item.kind == 'contribution' %}wealth{% elif item.kind == 'transfer' or item.kind == 'opening' or item.kind == 'reserve' %}transactions{% else %}{{ item.kind }}{% endif %}"/></svg></i>
+<div><b>{{ item.label }}</b><small>{% if item.kind != 'reserve' %}{{ item.location }} · {% endif %}{% if item.funding_id %}Income #{{ item.funding_id }} · {% elif item.kind == 'income' %}#{{ item.pk }} · {% endif %}{{ item.note|default:item.kind|truncatechars:55 }}</small></div>
 <time>{{ item.day|date:"d M Y" }}</time>
-<b {% if item.amount > 0 %}class="positive"{% endif %}>{% if item.amount > 0 %}+{% endif %}{{ item.amount|money }}</b>
+<b {% if item.amount > 0 %}class="positive"{% endif %}>{% if item.amount > 0 %}+{% endif %}{% if item.kind == 'reserve' %}{{ item.reserve|money }}<small>No cash change</small>{% else %}{{ item.amount|money }}{% endif %}</b>
 {% if kind %}{% include 'finance/actions.html' with pk=item.pk %}{% endif %}</div>
 {% empty %}<p class="empty">{% if query %}No matches. Try a different search.{% else %}No activity yet. Use Add new to record your first entry.{% endif %}</p>{% endfor %}
 {% if rows.has_other_pages %}<div class="between">

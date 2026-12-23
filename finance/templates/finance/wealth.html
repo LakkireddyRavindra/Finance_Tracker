@@ -1,39 +1,63 @@
 {% extends 'finance/base.html' %}{% load finance_filters %}
 {% block content %}
-<div class="hero">Net worth<strong>{{ net_worth|money }}</strong><small>Cash including savings · {{ cash|money }}</small></div>
-<section class="metrics">
-<div class="panel">Investments<b>{{ invested|money }}</b></div>
-<div class="panel">Owed to me<b>{{ lent|money }}</b></div>
-<div class="panel">I owe<b>{{ owed|money }}</b></div>
-</section>
-<div class="grid reverse">
-<form class="panel stack" method="post" id="form">{% csrf_token %}
-<h2>{% if editing %}Edit record{% else %}Add a record{% endif %}</h2>
-{{ form.as_div }}
-<small>Check the box for new cash movements. Borrowing adds cash. Lending and purchases reduce it. Leave unchecked if already reflected in cash.</small>
-<button>Save record</button>{% if editing %}<a href="{% url 'finance:wealth' %}">Cancel</a>{% endif %}</form>
-<div>
-<section class="panel"><h2>Holdings & debts</h2><p>Update investment values manually. Record principal repayments here and interest separately as income or expense.</p></section>
+{% if section == 'holding' %}{% include 'finance/portfolio_nav.html' %}
+<section class="panel worth">{% include 'finance/investment_totals.html' %}</section>
+{% else %}
+<div class="flow-nav tabs"><a href="{% url 'finance:wealth' %}" {% if section == 'debt' %}aria-current="page"{% endif %}>Loans & debts</a><a href="{% url 'finance:assets' %}" {% if section == 'asset' %}aria-current="page"{% endif %}>Physical assets</a></div>
+{% include 'finance/net_worth.html' %}
+{% endif %}
+<div class="single-pane">
+{% if editing or request.GET.new or form.errors or not positions %}
+<form class="panel stack smart" id="form" method="post" data-section="{{ section }}">{% csrf_token %}
+<h2>{% if editing %}Edit{% else %}New{% endif %} {% if section == 'asset' %}asset{% elif section == 'holding' %}investment{% else %}loan{% endif %}</h2>
+{{ form.non_field_errors }}
+{% for field in form %}
+{% if field.is_hidden %}{{ field }}{% else %}
+{% if field.name == 'installment' %}<details class="drawer schedule" {% if field.value or field.errors or form.next_date.errors %}open{% endif %}><summary>{% if section == 'holding' %}Monthly SIP or deposit{% else %}Monthly payment{% endif %}</summary><div class="stack">{% endif %}
+<div data-field="{{ field.name }}">{{ field.as_field_group }}</div>
+{% if field.name == 'next_date' %}<small>Reminder only. Confirm each payment when paid.</small></div></details>{% endif %}
+{% endif %}{% endfor %}
+<small>Leave cash unchanged for existing records.{% if section == 'asset' %} Enter the purchase cost of your share, including any amount financed. Record the loan separately.{% endif %}</small>
+<button>Save record</button>
+{% if editing or positions %}<a href="{% if section == 'asset' %}{% url 'finance:assets' %}{% elif section == 'holding' %}{% url 'finance:investments' %}{% else %}{% url 'finance:wealth' %}{% endif %}">Cancel</a>{% endif %}
+</form>
+{% else %}
+<div class="between worth"><h2>{% if section == 'holding' %}Holdings{% elif section == 'asset' %}Assets{% else %}Loans{% endif %}</h2>
+<a class="btn" href="?new=1#form">+ Add {% if section == 'holding' %}investment{% elif section == 'asset' %}asset{% else %}loan{% endif %}</a></div>
 {% for item in positions %}
-<section class="panel">
-<div class="between"><h2>{{ item.name }}</h2><a href="{% url 'finance:edit_position' item.pk %}#form">Edit</a></div>
-<small>{{ item.get_kind_display }} · {{ item.opened }} · {% if item.tracked %}Cash adjusted{% else %}No initial cash change{% endif %}</small>
-{% if item.kind == 'holding' %}
-<p>Cost {{ item.principal|money }} · Value {{ item.value|money }}</p>
-<b>Gain / loss {{ item.gain|money }}</b><small>Updated {{ item.updated|date:"d M Y" }}</small>
+<section class="panel record">
+<div class="between"><span class="tag">{% if item.category %}{{ item.get_category_display }}{% else %}{{ item.get_kind_display }}{% endif %}</span><a href="{% url 'finance:edit_position' item.pk %}#form">Edit</a></div>
+<h2>{{ item.name }}</h2><small>Since {{ item.opened }}{% if item.tracked %} · {{ item.account|default:'Cash adjusted' }}{% endif %}</small>
+{% if item.kind == 'holding' or item.kind == 'asset' %}
+<div class="pair"><div><small>Your cost</small><b>{{ item.invested_cost|money }}</b></div><div><small>Your current value</small><b>{{ item.owned_value|money }}</b></div></div>
+<p>Gain / loss <b>{{ item.gain|money }}</b> · Updated {{ item.updated|date:'d M Y' }}</p>
+{% if item.kind == 'asset' %}
+<p>{{ item.ownership|floatformat:'-2' }}% of {{ item.value|money }}{% if item.weight %} · {{ item.weight }} g{% endif %}</p>
+{% for loan in item.loans.all %}<p>{{ loan.name }} · Outstanding {{ loan.outstanding|money }}</p>{% endfor %}
+{% else %}
+{% if item.due %}<p>Matures {{ item.due }}</p>{% endif %}
+{% if item.next_date %}<p class="due">{{ item.installment|money }} monthly · Next {{ item.next_date }}</p>{% endif %}
+{% include 'finance/posting.html' %}
+{% if item.contributions.all %}<details class="drawer"><summary>Contribution history</summary>{% for c in item.contributions.all %}<div class="between report-line"><small>{{ c.day }} · {{ c.account }}</small><b>{{ c.amount|money }}</b></div>{% endfor %}</details>{% endif %}
+{% endif %}
 {% else %}
 <p>Outstanding <b>{{ item.outstanding|money }}</b> of {{ item.principal|money }}</p>
+{% if item.linked_asset %}<p>Linked to {{ item.linked_asset }}</p>{% endif %}
 {% if item.outstanding %}
 {% if item.due %}<p>{% if item.due < today %}Overdue since{% else %}Due{% endif %} {{ item.due }}</p>{% endif %}
-<form class="stack" method="post" action="{% url 'finance:repay' item.pk %}">{% csrf_token %}
-<div class="row"><input type="number" aria-label="Principal repayment" placeholder="₹ Principal" name="amount" min="0.01" max="{{ item.outstanding }}" step="0.01" required>
-<input type="date" aria-label="Payment date" name="day" min="{{ item.opened|date:'Y-m-d' }}" max="{{ today|date:'Y-m-d' }}" value="{{ today|date:'Y-m-d' }}" required></div>
+{% if item.next_date %}<p class="due">EMI {{ item.installment|money }} · Next {{ item.next_date }}</p>{% endif %}
+<details class="drawer"><summary>Record repayment</summary>
+<form class="stack smart" method="post" action="{% url 'finance:repay' item.pk %}" data-section="repay">{% csrf_token %}
+<div class="pair"><label>Principal (₹)<input type="number" name="amount" min="0.01" max="{{ item.outstanding }}" step="0.01" required></label>
+<label>Paid on<input type="date" name="day" min="{{ item.opened|date:'Y-m-d' }}" max="{{ today|date:'Y-m-d' }}" value="{{ today|date:'Y-m-d' }}" required></label></div>
+<small>Record interest separately as an expense or income.</small>
 <label><input type="checkbox" name="tracked" checked> Adjust available cash</label>
-<button>Record repayment</button></form>
+<label data-field="account">Account {{ payment_form.account }}</label>{% if item.kind == 'borrowed' %}<label data-field="funding">Funding {{ payment_form.funding }}</label>{% endif %}
+<button>Confirm repayment</button></form></details>
 {% else %}<b class="positive">Paid in full</b>{% endif %}
-{% for payment in item.payments.all %}<p>{{ payment.day }} · {{ payment.amount|money }} {% if payment.tracked %}· Cash adjusted{% endif %}</p>{% endfor %}
+{% for payment in item.payments.all %}<p>{{ payment.day }} · {{ payment.amount|money }}</p>{% endfor %}
 {% endif %}
-<form method="post" action="{% url 'finance:remove_position' item.pk %}" data-confirm="Remove this record, repayments and related cash changes?">{% csrf_token %}<button class="soft">Remove record</button></form>
+{% if not item.contributions.all and not item.payments.all and not item.loans.all %}
+<form method="post" action="{% url 'finance:remove_position' item.pk %}" data-confirm="Remove this record and related cash changes?">{% csrf_token %}<button class="soft">Remove record</button></form>{% endif %}
 </section>
-{% endfor %}</div></div>
-{% endblock %}
+{% endfor %}{% endif %}</div>{% endblock %}
